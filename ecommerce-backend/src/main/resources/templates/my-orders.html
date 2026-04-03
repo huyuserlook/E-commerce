@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: head(${title})}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="site-shell">
+    <div class="container" style="max-width: 900px; padding: 2rem 1rem;">
+
+        <div class="section-title mb-4">Don hang cua toi</div>
+
+        <!-- Khong co don hang -->
+        <div class="glass-card p-5 text-center" th:if="${#lists.isEmpty(orders)}">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
+            <h5 class="fw-semibold mb-2">Ban chua co don hang nao</h5>
+            <p class="muted-label mb-4">Hay bat dau mua sam ngay!</p>
+            <a th:href="@{/products}" class="btn btn-brand btn-lg rounded-pill px-4">Xem san pham</a>
+        </div>
+
+        <!-- Danh sach don hang -->
+        <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(orders)}">
+            <div class="glass-card p-4" th:each="o : ${orders}">
+
+                <!-- Header: ma don + trang thai -->
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                    <div>
+                        <div class="fw-semibold" th:text="${o.orderCode}">ORD-001</div>
+                        <div class="muted-label"
+                             th:text="${#temporals.format(o.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2026</div>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <span class="badge rounded-pill"
+                              th:classappend="${o.orderStatus.name() == 'PENDING'}   ? 'bg-warning text-dark' :
+                                             (${o.orderStatus.name() == 'CONFIRMED'} ? 'bg-info text-dark'   :
+                                             (${o.orderStatus.name() == 'SHIPPING'}  ? 'bg-primary'          :
+                                             (${o.orderStatus.name() == 'DELIVERED'} ? 'bg-success'          :
+                                             (${o.orderStatus.name() == 'CANCELLED'} ? 'bg-danger'           : 'bg-secondary'))))"
+                              th:text="${o.orderStatus}">PENDING</span>
+                        <span class="badge bg-secondary rounded-pill"
+                              th:text="${o.paymentMethod}">CASH</span>
+                        <span class="badge rounded-pill"
+                              th:classappend="${o.paymentStatus.name() == 'PAID'} ? 'bg-success' : 'bg-secondary'"
+                              th:text="${o.paymentStatus}">UNPAID</span>
+                    </div>
+                </div>
+
+                <!-- Danh sach san pham trong don hang -->
+                <div th:if="${o.items != null and !#lists.isEmpty(o.items)}">
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom"
+                         th:each="item : ${o.items}">
+                        <div>
+                            <span class="fw-semibold" th:text="${item.productName}">San pham</span>
+                            <span class="muted-label ms-2"
+                                  th:text="'x' + ${item.quantity}">x1</span>
+                        </div>
+                        <span th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'">0 VND</span>
+                    </div>
+                </div>
+
+                <!-- Tong tien + nut -->
+                <div class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2">
+                    <div>
+                        <span class="muted-label">Tong thanh toan: </span>
+                        <span class="price-text fw-semibold"
+                              th:text="${#numbers.formatDecimal(o.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'">0 VND</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                            Ve trang chu
+                        </a>
+                        <a th:href="@{/products}" class="btn btn-brand btn-sm rounded-pill px-3">
+                            Tiep tuc mua sam
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: head(${title})}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="site-shell">
+    <div class="container py-5">
+
+        <!-- FLASH MESSAGES -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+            <i class="fa-solid fa-circle-exclamation me-2"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- ==================== CỘT TRÁI - PROFILE ==================== -->
+            <div class="col-lg-4 col-md-12">
+
+                <!-- Profile Card -->
+                <div class="pf-identity-card mb-4">
+                    <div class="pf-identity-card__band"></div>
+                    <div class="pf-identity-card__body">
+                        <div class="pf-avatar-wrap">
+                            <div class="pf-avatar"
+                                 th:text="${#strings.toUpperCase(#strings.substring(currentDemoUser.fullName, 0, 1))}">
+                                A
+                            </div>
+                            <div class="pf-avatar__status"></div>
+                        </div>
+
+                        <h5 class="pf-name" th:text="${currentDemoUser.fullName}">Administrator</h5>
+                        <div class="pf-role-chip">⚙ Quản trị viên</div>
+
+                        <div class="pf-info-list">
+                            <div class="pf-info-row">
+                                <span class="pf-info-row__icon"><i class="fa-solid fa-at"></i></span>
+                                <span class="pf-info-row__val" th:text="${currentDemoUser.username}">admin</span>
+                            </div>
+                            <div class="pf-info-row">
+                                <span class="pf-info-row__icon"><i class="fa-solid fa-envelope"></i></span>
+                                <span class="pf-info-row__val" th:text="${currentDemoUser.email}">admin@ecommerce.com</span>
+                            </div>
+                            <div class="pf-info-row">
+                                <span class="pf-info-row__icon"><i class="fa-solid fa-phone"></i></span>
+                                <span class="pf-info-row__val"
+                                      th:text="${currentDemoUser.phone ?: '0123456789'}">0123456789</span>
+                            </div>
+                            <div class="pf-info-row">
+                                <span class="pf-info-row__icon"><i class="fa-solid fa-location-dot"></i></span>
+                                <span class="pf-info-row__val"
+                                      th:text="${currentDemoUser.address ?: 'Chưa cập nhật'}">Chưa cập nhật</span>
+                            </div>
+                        </div>
+
+                        <div class="pf-actions">
+                            <button class="pf-btn-edit" data-bs-toggle="modal" data-bs-target="#modalEditProfile">
+                                <i class="fa-solid fa-pen-to-square me-2"></i>Chỉnh sửa thông tin
+                            </button>
+                            <button class="pf-btn-pwd" data-bs-toggle="modal" data-bs-target="#modalChangePassword">
+                                <i class="fa-solid fa-key me-2"></i>Đổi mật khẩu
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Card -->
+                <div class="pf-stats-card">
+                    <div class="pf-stats-card__header">
+                        <i class="fa-solid fa-chart-pie me-2" style="color:var(--c-primary)"></i>
+                        Thống kê mua hàng
+                    </div>
+                    <div class="pf-stats-grid">
+                        <div class="pf-stat-tile pf-stat-tile--all">
+                            <div class="pf-stat-tile__num" th:text="${#lists.size(orders)}">8</div>
+                            <div class="pf-stat-tile__label">Tổng đơn</div>
+                        </div>
+                        <div class="pf-stat-tile pf-stat-tile--pending">
+                            <div class="pf-stat-tile__num" th:text="${#lists.size(orders.?[orderStatus.name() == 'PENDING'])}">5</div>
+                            <div class="pf-stat-tile__label">Chờ xác nhận</div>
+                        </div>
+                        <div class="pf-stat-tile pf-stat-tile--shipping">
+                            <div class="pf-stat-tile__num" th:text="${#lists.size(orders.?[orderStatus.name() == 'SHIPPING'])}">2</div>
+                            <div class="pf-stat-tile__label">Đang giao</div>
+                        </div>
+                        <div class="pf-stat-tile pf-stat-tile--done">
+                            <div class="pf-stat-tile__num" th:text="${#lists.size(orders.?[orderStatus.name() == 'DELIVERED'])}">1</div>
+                            <div class="pf-stat-tile__label">Đã giao</div>
+                        </div>
+                        <div class="pf-stat-tile pf-stat-tile--cancel">
+                            <div class="pf-stat-tile__num" th:text="${#lists.size(orders.?[orderStatus.name() == 'CANCELLED'])}">0</div>
+                            <div class="pf-stat-tile__label">Đã hủy</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== CỘT PHẢI - ĐƠN HÀNG ==================== -->
+            <div class="col-lg-8 col-md-12">
+                <div class="profile-card">
+                    <div class="profile-card__header d-flex justify-content-between align-items-center">
+                            <span>
+                                <span class="pcard-icon pcard-icon--green"><i class="fa-solid fa-bag-shopping"></i></span>
+                                Đơn hàng của tôi
+                            </span>
+                        <span class="badge bg-secondary rounded-pill" th:text="${#lists.size(orders)} + ' đơn'">0 đơn</span>
+                    </div>
+
+                    <div class="p-0">
+                        <!-- Tabs -->
+                        <ul class="nav nav-tabs px-3 pt-3 border-0 flex-wrap gap-1" id="orderTabs" role="tablist">
+                            <li class="nav-item"><button class="order-tab-btn nav-link active" data-bs-toggle="tab" data-bs-target="#tab-all" type="button">Tất cả</button></li>
+                            <li class="nav-item"><button class="order-tab-btn nav-link" data-bs-toggle="tab" data-bs-target="#tab-pending" type="button">⏳ Chờ xác nhận</button></li>
+                            <li class="nav-item"><button class="order-tab-btn nav-link" data-bs-toggle="tab" data-bs-target="#tab-confirmed" type="button">✅ Đã xác nhận</button></li>
+                            <li class="nav-item"><button class="order-tab-btn nav-link" data-bs-toggle="tab" data-bs-target="#tab-shipping" type="button">🚚 Đang giao</button></li>
+                            <li class="nav-item"><button class="order-tab-btn nav-link" data-bs-toggle="tab" data-bs-target="#tab-delivered" type="button">🎉 Đã giao</button></li>
+                            <li class="nav-item"><button class="order-tab-btn nav-link" data-bs-toggle="tab" data-bs-target="#tab-cancelled" type="button">❌ Đã hủy</button></li>
+                        </ul>
+
+                        <div class="tab-content p-3">
+                            <!-- Tab Tất cả -->
+                            <div class="tab-pane fade show active" id="tab-all">
+                                <div th:if="${#lists.isEmpty(orders)}" class="empty-orders">
+                                    <i class="fa-solid fa-inbox fs-1 text-muted d-block mb-2"></i>
+                                    <p class="text-muted">Chưa có đơn hàng nào</p>
+                                    <a th:href="@{/products}" class="btn btn-primary btn-sm">Mua sắm ngay</a>
+                                </div>
+                                <div th:each="order : ${orders}">
+                                    <div th:replace="~{::orderCard(order=${order})}"></div>
+                                </div>
+                            </div>
+
+                            <!-- Các tab khác -->
+                            <div class="tab-pane fade" id="tab-pending">
+                                <div th:each="order : ${orders}" th:if="${order.orderStatus.name() == 'PENDING'}">
+                                    <div th:replace="~{::orderCard(order=${order})}"></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="tab-confirmed">
+                                <div th:each="order : ${orders}" th:if="${order.orderStatus.name() == 'CONFIRMED'}">
+                                    <div th:replace="~{::orderCard(order=${order})}"></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="tab-shipping">
+                                <div th:each="order : ${orders}" th:if="${order.orderStatus.name() == 'SHIPPING'}">
+                                    <div th:replace="~{::orderCard(order=${order})}"></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="tab-delivered">
+                                <div th:each="order : ${orders}" th:if="${order.orderStatus.name() == 'DELIVERED'}">
+                                    <div th:replace="~{::orderCard(order=${order})}"></div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="tab-cancelled">
+                                <div th:each="order : ${orders}" th:if="${order.orderStatus.name() == 'CANCELLED'}">
+                                    <div th:replace="~{::orderCard(order=${order})}"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<!-- ══════════ MODAL: Chỉnh sửa thông tin ══════════ -->
+<div class="modal fade" id="modalEditProfile" tabindex="-1" aria-labelledby="modalEditProfileLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content pf-modal">
+            <div class="pf-modal__header">
+                <span class="pf-modal__icon pf-modal__icon--blue"><i class="fa-solid fa-user-pen"></i></span>
+                <div>
+                    <h5 class="pf-modal__title" id="modalEditProfileLabel">Chỉnh sửa thông tin</h5>
+                    <p class="pf-modal__sub">Cập nhật thông tin cá nhân của bạn</p>
+                </div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-2">
+                <form th:action="@{/profile/update}" method="post" id="formEditProfile">
+                    <div class="pf-field mb-3">
+                        <label class="pf-field__label">Tên đăng nhập</label>
+                        <input type="text" class="pf-field__input" th:value="${currentDemoUser.username}" disabled>
+                        <span class="pf-field__hint">Không thể thay đổi tên đăng nhập</span>
+                    </div>
+                    <div class="pf-field mb-3">
+                        <label class="pf-field__label">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" class="pf-field__input" name="fullName"
+                               th:value="${currentDemoUser.fullName}" required placeholder="Nhập họ và tên">
+                    </div>
+                    <div class="pf-field mb-3">
+                        <label class="pf-field__label">Email <span class="text-danger">*</span></label>
+                        <input type="email" class="pf-field__input" name="email"
+                               th:value="${currentDemoUser.email}" required placeholder="Nhập địa chỉ email">
+                    </div>
+                    <div class="pf-field mb-3">
+                        <label class="pf-field__label">Số điện thoại</label>
+                        <input type="text" class="pf-field__input" name="phone"
+                               th:value="${currentDemoUser.phone}" placeholder="Chưa cập nhật">
+                    </div>
+                    <div class="pf-field mb-4">
+                        <label class="pf-field__label">Địa chỉ</label>
+                        <textarea class="pf-field__input" name="address" rows="2"
+                                  placeholder="Chưa cập nhật" th:text="${currentDemoUser.address}"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="pf-modal__footer">
+                <button type="button" class="pf-modal__btn-cancel" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="submit" form="formEditProfile" class="pf-modal__btn-save">
+                    <i class="fa-solid fa-floppy-disk me-2"></i>Lưu thay đổi
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════ MODAL: Đổi mật khẩu ══════════ -->
+<div class="modal fade" id="modalChangePassword" tabindex="-1" aria-labelledby="modalChangePwdLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content pf-modal">
+            <div class="pf-modal__header">
+                <span class="pf-modal__icon pf-modal__icon--yellow"><i class="fa-solid fa-shield-halved"></i></span>
+                <div>
+                    <h5 class="pf-modal__title" id="modalChangePwdLabel">Đổi mật khẩu</h5>
+                    <p class="pf-modal__sub">Bảo mật tài khoản của bạn</p>
+                </div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-2">
+                <form th:action="@{/profile/change-password}" method="post" id="formChangePwd">
+                    <div class="pf-field mb-3">
+                        <label class="pf-field__label">Mật khẩu hiện tại</label>
+                        <div class="pf-pwd-wrap">
+                            <input type="password" class="pf-field__input" name="currentPassword"
+                                   required placeholder="Nhập mật khẩu hiện tại" id="pwdCurrent">
+                            <button type="button" class="pf-pwd-toggle" onclick="togglePwd('pwdCurrent',this)">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="pf-field mb-3">
+                        <label class="pf-field__label">Mật khẩu mới</label>
+                        <div class="pf-pwd-wrap">
+                            <input type="password" class="pf-field__input" name="newPassword"
+                                   required minlength="6" placeholder="Tối thiểu 6 ký tự" id="pwdNew">
+                            <button type="button" class="pf-pwd-toggle" onclick="togglePwd('pwdNew',this)">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="pf-field mb-4">
+                        <label class="pf-field__label">Xác nhận mật khẩu mới</label>
+                        <div class="pf-pwd-wrap">
+                            <input type="password" class="pf-field__input" name="confirmPassword"
+                                   required minlength="6" placeholder="Nhập lại mật khẩu mới" id="pwdConfirm">
+                            <button type="button" class="pf-pwd-toggle" onclick="togglePwd('pwdConfirm',this)">
+                                <i class="fa-solid fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="pf-modal__footer">
+                <button type="button" class="pf-modal__btn-cancel" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="submit" form="formChangePwd" class="pf-modal__btn-save pf-modal__btn-save--yellow">
+                    <i class="fa-solid fa-key me-2"></i>Đổi mật khẩu
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Card Fragment -->
+<th:block th:fragment="orderCard(order)">
+    <div class="order-card-item">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+                <span class="fw-bold">Đơn #<span th:text="${order.id}"></span></span>
+                <span class="text-muted small ms-2" th:text="${#temporals.format(order.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+            </div>
+            <span th:switch="${order.orderStatus.name()}">
+                    <span th:case="'PENDING'" class="status-badge status-pending">⏳ Chờ xác nhận</span>
+                    <span th:case="'CONFIRMED'" class="status-badge status-confirmed">✅ Đã xác nhận</span>
+                    <span th:case="'SHIPPING'" class="status-badge status-shipping">🚚 Đang giao hàng</span>
+                    <span th:case="'DELIVERED'" class="status-badge status-delivered">🎉 Đã giao thành công</span>
+                    <span th:case="'CANCELLED'" class="status-badge status-cancelled">❌ Đã hủy</span>
+                </span>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="mb-3" th:if="${order.orderStatus.name() != 'CANCELLED'}">
+            <div class="order-progress-labels">
+                <span th:class="${'step ' + ((order.orderStatus.name() == 'PENDING' or order.orderStatus.name() == 'CONFIRMED' or order.orderStatus.name() == 'SHIPPING' or order.orderStatus.name() == 'DELIVERED') ? 'step--active' : '')}">Đặt hàng</span>
+                <span th:class="${'step ' + ((order.orderStatus.name() == 'CONFIRMED' or order.orderStatus.name() == 'SHIPPING' or order.orderStatus.name() == 'DELIVERED') ? 'step--active' : '')}">Xác nhận</span>
+                <span th:class="${'step ' + ((order.orderStatus.name() == 'SHIPPING' or order.orderStatus.name() == 'DELIVERED') ? 'step--active' : '')}">Đang giao</span>
+                <span th:class="${'step ' + (order.orderStatus.name() == 'DELIVERED' ? 'step--done' : '')}">Đã giao</span>
+            </div>
+            <div class="progress mt-1" style="height:5px;border-radius:4px">
+                <div class="progress-bar bg-primary" role="progressbar"
+                     th:style="'width:' + (${order.orderStatus.name() == 'PENDING'} ? '12' :
+                                   (${order.orderStatus.name() == 'CONFIRMED'} ? '40' :
+                                   (${order.orderStatus.name() == 'SHIPPING'} ? '72' :
+                                   (${order.orderStatus.name() == 'DELIVERED'} ? '100' : '0')))) + '%'"></div>
+            </div>
+        </div>
+
+        <div class="order-items-list">
+            <div th:each="item : ${order.items}" class="order-item-row">
+                    <span class="order-item-name">
+                        <span th:text="${item.productName}">Sản phẩm</span>
+                        <span class="text-muted">× <span th:text="${item.quantity}">1</span></span>
+                    </span>
+                <span class="order-item-price" th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">0đ</span>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+            <div class="text-muted small">
+                <i class="fa-solid fa-location-dot me-1"></i><span th:text="${order.shippingAddress}">Địa chỉ</span>
+                &nbsp;·&nbsp;
+                <i class="fa-solid fa-credit-card me-1"></i><span th:text="${order.paymentMethod.name()}">COD</span>
+            </div>
+            <div class="order-total"
+                 th:text="'Tổng: ' + ${#numbers.formatDecimal(order.finalPrice, 0, 'COMMA', 0, 'POINT')} + 'đ'">
+            </div>
+        </div>
+    </div>
+</th:block>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+
+<script>
+    function togglePwd(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.className = 'fa-solid fa-eye-slash';
+        } else {
+            input.type = 'password';
+            icon.className = 'fa-solid fa-eye';
+        }
+    }
+</script>
+
+<!-- CSS FIX -->
+<style>
+    .pf-identity-card, .pf-stats-card, .profile-card {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    .row.g-4 > div { min-width: 0; }
+    @media (max-width: 991px) {
+        .pf-identity-card { margin-bottom: 24px; }
+    }
+</style>
+</body>
+</html>

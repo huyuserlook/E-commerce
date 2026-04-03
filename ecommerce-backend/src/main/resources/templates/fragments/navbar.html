@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     NAVBAR FRAGMENT — HuyShop
+     ══════════════════════════════════════════════════════════ -->
+<header th:fragment="navbar">
+
+    <!-- Main navbar -->
+    <nav class="hs-navbar">
+        <div class="container">
+
+            <!-- Brand -->
+            <a class="hs-brand" th:href="@{/}">
+                <img src="/images/logo.png"
+                     alt="E-ecommerce"
+                     class="hs-brand__logo">
+            </a>
+
+            <!-- Search -->
+            <form class="hs-search d-none d-md-flex" th:action="@{/products}" method="get">
+                <input type="text" name="search" placeholder="Tìm kiếm sản phẩm, thương hiệu...">
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </form>
+
+            <!-- Nav links -->
+            <ul class="hs-nav-links">
+
+                <!-- Giỏ hàng -->
+                <li th:if="${currentDemoUser != null}">
+                    <div class="hs-cart-wrap" id="cartIconWrap">
+                        <a th:href="@{/cart}" class="hs-cart-btn" id="cartIconBtn" aria-label="Giỏ hàng">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                            <span>Giỏ hàng</span>
+                            <span class="cart-badge" id="cartBadge" style="display:none;">0</span>
+                        </a>
+
+                        <!-- Mini popup -->
+                        <div class="cart-popup" id="cartPopup">
+                            <div class="cart-popup__header">
+                                <span>Giỏ hàng</span>
+                                <span class="text-muted" id="popupItemCount" style="font-size:.8rem;font-weight:500;">0 sản phẩm</span>
+                            </div>
+                            <div class="cart-popup__items" id="popupItems"></div>
+                            <div class="cart-popup__empty" id="popupEmpty">
+                                <i class="fa-solid fa-box-open fa-lg text-muted mb-2 d-block"></i>
+                                <span class="text-muted" style="font-size:.85rem;">Giỏ hàng trống</span>
+                            </div>
+                            <div class="cart-popup__footer" id="popupFooter">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span style="font-size:.82rem;color:#7a8fa6;">Tạm tính</span>
+                                    <span style="font-weight:800;color:#ff6b00;font-size:.95rem;" id="popupTotal">0đ</span>
+                                </div>
+                                <a th:href="@{/cart}"
+                                   class="btn btn-sm w-100 rounded-pill fw-bold mb-1"
+                                   style="background:var(--c-primary);color:#fff;">
+                                    Xem giỏ hàng
+                                </a>
+                                <a th:href="@{/order}"
+                                   class="btn btn-sm w-100 rounded-pill fw-bold"
+                                   style="background:var(--c-accent);color:#fff;">
+                                    Đặt hàng ngay
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+
+                <!-- Đặt hàng -->
+                <li>
+                    <a th:href="@{/order}">
+                        <i class="fa-solid fa-box"></i>
+                        <span>Đặt hàng</span>
+                    </a>
+                </li>
+
+                <!-- Admin -->
+                <li th:if="${currentDemoUser != null and (currentDemoUser.role.name() == 'ADMIN' or currentDemoUser.role.name() == 'STAFF')}">
+                    <a th:href="@{/admin/dashboard}">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        <span>Quản trị</span>
+                    </a>
+                </li>
+
+                <!-- User đã đăng nhập -->
+                <li class="dropdown" th:if="${currentDemoUser != null}">
+                    <button class="nav-user-btn dropdown-toggle"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="navbar-avatar-frame">
+                            <img th:src="${currentDemoUser.avatarUrl}" alt=""
+                                 th:onerror="|this.onerror=null;this.src='@{/img/placeholder-user.svg}'|">
+                        </div>
+                        <div class="navbar-userbox">
+                            <div class="navbar-usercopy">
+                                <div class="navbar-userlabel">Tài khoản</div>
+                                <div class="navbar-username" th:text="${currentDemoUser.username}">user</div>
+                            </div>
+                        </div>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2"
+                        style="min-width:210px;border-radius:16px;overflow:hidden;">
+                        <li>
+                            <div class="px-3 py-2 border-bottom bg-light">
+                                <div class="small fw-bold text-dark" th:text="${currentDemoUser.fullName}">Họ tên</div>
+                                <div class="small text-muted" th:text="${currentDemoUser.email}">email</div>
+                                <span class="badge rounded-pill mt-1"
+                                      style="background:var(--c-primary);"
+                                      th:text="${currentDemoUser.role}">CUSTOMER</span>
+                            </div>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/profile}">
+                                <i class="fa-solid fa-user me-2" style="color:var(--c-primary);"></i>Hồ sơ của tôi
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-2" th:href="@{/orders}">
+                                <i class="fa-solid fa-bag-shopping me-2" style="color:var(--c-success);"></i>Đơn hàng của tôi
+                            </a>
+                        </li>
+                        <li th:if="${currentDemoUser.role.name() == 'ADMIN' or currentDemoUser.role.name() == 'STAFF'}">
+                            <a class="dropdown-item py-2" th:href="@{/admin/dashboard}">
+                                <i class="fa-solid fa-gauge me-2" style="color:var(--c-primary);"></i>Quản trị
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <form method="post" th:action="@{/logout}" class="px-2 pb-2 pt-1">
+                                <button class="btn btn-outline-danger btn-sm w-100 rounded-pill" type="submit">
+                                    <i class="fa-solid fa-right-from-bracket me-1"></i>Đăng xuất
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- Chưa đăng nhập -->
+                <li th:if="${currentDemoUser == null}" class="d-flex gap-2">
+                    <a th:href="@{/login}"
+                       class="btn btn-sm rounded-pill px-3 fw-bold"
+                       style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);">
+                        Đăng nhập
+                    </a>
+                    <a th:href="@{/register}"
+                       class="btn btn-sm rounded-pill px-3 fw-bold"
+                       style="background:var(--c-accent);color:#fff;border:none;">
+                        Đăng ký
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Sub nav danh mục (chỉ hiện khi đã có danh mục) -->
+    <nav class="hs-sub-nav" th:if="${categories != null and not #lists.isEmpty(categories)}">
+        <div class="container">
+            <a th:href="@{/products}">Tất cả</a>
+            <a th:each="cat : ${categories}"
+               th:href="@{/products(categoryId=${cat.id})}"
+               th:text="${cat.name}">Danh mục</a>
+        </div>
+    </nav>
+
+</header>
+
+<!-- Toast thêm vào giỏ -->
+<div id="cartToast" class="p-3 align-items-center gap-3">
+    <img id="cartToastImg" src="" alt="" width="54" height="54"
+         style="border-radius:10px;object-fit:cover;border:1px solid #e4eaf2;flex-shrink:0;">
+    <div style="flex:1;min-width:0;">
+        <div class="small fw-bold mb-1" style="color:var(--c-success);">
+            <i class="fa-solid fa-circle-check me-1"></i>Đã thêm vào giỏ hàng
+        </div>
+        <div class="fw-bold small" id="cartToastName"
+             style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Sản phẩm</div>
+        <div class="small fw-bold" id="cartToastPrice" style="color:var(--c-accent);"></div>
+    </div>
+    <button onclick="CartUI.hideToast()" class="btn-close flex-shrink-0" aria-label="Đóng"></button>
+</div>
+
+</body>
+</html>

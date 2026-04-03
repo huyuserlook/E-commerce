@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: head(${title})}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="site-shell">
+    <div class="container" style="max-width: 960px; padding: 2rem 1rem;">
+
+        <div class="section-title mb-4">Tien hanh dat hang</div>
+
+        <!-- Gio hang trong -->
+        <div class="glass-card p-5 text-center" th:if="${cart == null or #lists.isEmpty(cart.items)}">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">🛒</div>
+            <h5 class="fw-semibold mb-2">Gio hang dang trong</h5>
+            <p class="muted-label mb-4">Hay them san pham vao gio hang truoc khi dat hang.</p>
+            <a th:href="@{/products}" class="btn btn-brand btn-lg rounded-pill px-4">Xem san pham</a>
+        </div>
+
+        <!-- Co san pham trong gio hang -->
+        <div class="row g-4" th:if="${cart != null and !#lists.isEmpty(cart.items)}">
+
+            <!-- Cot trai: Form thong tin giao hang -->
+            <div class="col-lg-7">
+                <div class="glass-card p-4">
+                    <div class="fw-semibold mb-3" style="font-size: 1.1rem;">Thong tin giao hang</div>
+
+                    <form method="post" th:action="@{/order}">
+
+                        <!-- Ho ten -->
+                        <div class="mb-3">
+                            <label class="form-label muted-label">Ho ten nguoi nhan</label>
+                            <input type="text" class="form-control" name="recipientName"
+                                   th:value="${customer != null ? customer.fullName : ''}"
+                                   placeholder="Nhap ho ten nguoi nhan" required>
+                        </div>
+
+                        <!-- So dien thoai -->
+                        <div class="mb-3">
+                            <label class="form-label muted-label">So dien thoai</label>
+                            <input type="text" class="form-control" name="shippingPhone"
+                                   th:value="${customer != null ? customer.phone : ''}"
+                                   placeholder="Nhap so dien thoai" required>
+                        </div>
+
+                        <!-- Dia chi giao hang -->
+                        <div class="mb-3">
+                            <label class="form-label muted-label">Dia chi giao hang</label>
+                            <textarea class="form-control" name="shippingAddress" rows="3"
+                                      placeholder="Nhap dia chi giao hang cu the" required
+                                      th:text="${customer != null ? customer.address : ''}"></textarea>
+                        </div>
+
+                        <!-- Phuong thuc thanh toan -->
+                        <div class="mb-3">
+                            <label class="form-label muted-label">Phuong thuc thanh toan</label>
+                            <select class="form-select" name="paymentMethod" required>
+                                <option th:each="pm : ${paymentMethods}"
+                                        th:value="${pm.name()}"
+                                        th:text="${pm.name()}">CASH</option>
+                            </select>
+                        </div>
+
+                        <!-- Ghi chu -->
+                        <div class="mb-4">
+                            <label class="form-label muted-label">Ghi chu (tuy chon)</label>
+                            <textarea class="form-control" name="notes" rows="2"
+                                      placeholder="Ghi chu them cho don hang..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-brand rounded-pill w-100 py-2 fw-semibold">
+                            Xac nhan dat hang
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Cot phai: Tom tat don hang -->
+            <div class="col-lg-5">
+                <div class="glass-card p-4">
+                    <div class="fw-semibold mb-3" style="font-size: 1.1rem;">Tom tat don hang</div>
+
+                    <!-- Danh sach san pham -->
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom"
+                             th:each="item : ${cart.items}">
+                            <div class="d-flex align-items-center gap-2">
+                                <img th:src="${item.productImage}" alt=""
+                                     style="width:40px;height:40px;object-fit:cover;border-radius:8px;">
+                                <div>
+                                    <div class="fw-semibold" style="font-size:0.9rem;"
+                                         th:text="${item.productName}">San pham</div>
+                                    <div class="muted-label" style="font-size:0.8rem;"
+                                         th:text="'x' + ${item.quantity}">x1</div>
+                                </div>
+                            </div>
+                            <div class="fw-semibold" style="font-size:0.9rem;"
+                                 th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                                0 VND
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tong tien -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="muted-label">Tam tinh</span>
+                        <span th:text="${#numbers.formatDecimal(cart.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' VND'">0 VND</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="muted-label">Phi giao hang</span>
+                        <span>50,000 VND</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="fw-semibold">Tong cong</span>
+                        <span class="price-text"
+                              th:text="${#numbers.formatDecimal(cart.totalPrice + 50000, 0, 'COMMA', 0, 'POINT')} + ' VND'">
+                            0 VND
+                        </span>
+                    </div>
+
+                    <!-- Link quay lai gio hang -->
+                    <a th:href="@{/cart}" class="btn btn-outline-secondary rounded-pill w-100 mt-3 btn-sm">
+                        ← Quay lai gio hang
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

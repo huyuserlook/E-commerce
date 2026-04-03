@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Nguoi dung">
+  <circle cx="64" cy="64" r="64" fill="#102542"/>
+  <circle cx="64" cy="52" r="22" fill="#f6aa1c"/>
+  <path d="M24 118 Q64 78 104 118" fill="#f6aa1c"/>
+</svg>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<footer th:fragment="footer">
+    <div class="hs-footer">
+        <div class="container">
+            <div class="hs-footer__main">
+
+                <!-- Brand -->
+                <div class="hs-footer__brand">
+                    <!-- CODE MỚI - Logo bằng ảnh -->
+                    <div class="hs-footer__logo">
+                        <a th:href="@{/}" class="d-block">
+                            <img src="/images/logo.png"
+                                 alt="E-ecommerce"
+                                 class="hs-footer__logo-img">
+                        </a>
+                    </div>
+                    <p>Nền tảng thương mại điện tử demo cho đồ án Spring Boot — Thymeleaf, REST API, Spring Security &amp; JPA.</p>
+                    <div class="hs-footer__socials">
+                        <a href="#" class="hs-footer__social-btn" title="GitHub"><i class="bi bi-github"></i></a>
+                        <a href="#" class="hs-footer__social-btn" title="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="hs-footer__social-btn" title="Email"><i class="bi bi-envelope-fill"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col: Mua sắm -->
+                <div class="hs-footer__col">
+                    <h6>Mua sắm</h6>
+                    <a th:href="@{/products}">Tất cả sản phẩm</a>
+                    <a th:href="@{/products(categoryId=1)}">Điện thoại</a>
+                    <a th:href="@{/products(categoryId=2)}">Laptop</a>
+                    <a th:href="@{/products(categoryId=3)}">Phụ kiện</a>
+                    <a th:href="@{/products(categoryId=4)}">Màn hình</a>
+                </div>
+
+                <!-- Col: Tài khoản -->
+                <div class="hs-footer__col">
+                    <h6>Tài khoản</h6>
+                    <a th:href="@{/login}">Đăng nhập</a>
+                    <a th:href="@{/register}">Đăng ký</a>
+                    <a th:href="@{/profile}">Hồ sơ của tôi</a>
+                    <a th:href="@{/orders}">Đơn hàng</a>
+                    <a th:href="@{/cart}">Giỏ hàng</a>
+                </div>
+
+                <!-- Col: Hỗ trợ -->
+                <div class="hs-footer__col">
+                    <h6>Hỗ trợ</h6>
+                    <a href="#">Giới thiệu</a>
+                    <a href="#">Chính sách đổi trả</a>
+                    <a href="#">Chính sách bảo mật</a>
+                    <a href="#">Liên hệ</a>
+                    <a th:href="@{/admin/dashboard}">Trang quản trị</a>
+                </div>
+
+            </div>
+
+            <!-- Bottom bar -->
+            <div class="hs-footer__bottom">
+                <span class="hs-footer__copy">© 2026 HuyShop — Đồ án Spring Boot</span>
+                <span class="hs-footer__demo-pill">
+                    Demo: <strong>admin</strong> / 123456 &nbsp;|&nbsp; <strong>customer1</strong> / 123456
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .hs-footer {
+            background: #fff;
+            border-top: 1px solid #e4eaf2;
+            margin-top: 48px;
+        }
+        .hs-footer .container { padding-top: 0; }
+
+        /* Main grid */
+        .hs-footer__main {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 40px;
+            padding: 40px 0 32px;
+            border-bottom: 1px solid #f0f4f8;
+        }
+        @media (max-width: 991px) {
+            .hs-footer__main { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 575px) {
+            .hs-footer__main { grid-template-columns: 1fr; gap: 24px; }
+        }
+
+        /* Brand column */
+        .hs-footer__logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .hs-footer__brand p {
+            font-size: .82rem;
+            color: #7a8fa6;
+            line-height: 1.65;
+            max-width: 240px;
+            margin-bottom: 16px;
+        }
+
+        /* Social buttons */
+        .hs-footer__socials {
+            display: flex;
+            gap: 8px;
+        }
+        .hs-footer__social-btn {
+            width: 34px; height: 34px;
+            border-radius: 8px;
+            background: #f3f6fb;
+            border: 1px solid #e4eaf2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7a8fa6;
+            font-size: .95rem;
+            text-decoration: none;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+        .hs-footer__social-btn:hover {
+            background: #1558d6;
+            color: #fff;
+            border-color: #1558d6;
+        }
+
+        /* Link columns */
+        .hs-footer__col h6 {
+            font-size: .72rem;
+            font-weight: 800;
+            color: #0f1b2d;
+            text-transform: uppercase;
+            letter-spacing: .09em;
+            margin-bottom: 14px;
+        }
+        .hs-footer__col a {
+            display: block;
+            font-size: .83rem;
+            color: #7a8fa6;
+            text-decoration: none;
+            margin-bottom: 9px;
+            transition: color .18s;
+        }
+        .hs-footer__col a:hover { color: #1558d6; }
+
+        /* Bottom bar */
+        .hs-footer__bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .hs-footer__copy {
+            font-size: .78rem;
+            color: #9aa8b8;
+        }
+        .hs-footer__demo-pill {
+            background: #e8f0fe;
+            color: #1558d6;
+            font-size: .74rem;
+            font-weight: 600;
+            padding: 5px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(21,88,214,.15);
+        }
+        .hs-footer__demo-pill strong { font-weight: 800; }
+    </style>
+</footer>
+
+</body>
+</html>

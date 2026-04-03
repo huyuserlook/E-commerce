@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: head(${title})}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="site-shell">
+    <div class="container-fluid px-4 px-lg-5">
+        <div class="row g-4">
+            <div class="col-lg-3"><div th:replace="~{fragments/sidebar :: sidebar}"></div></div>
+            <div class="col-lg-9">
+                <div class="glass-card p-4">
+                    <div class="section-title">Danh sach nguoi dung</div>
+                    <div class="alert alert-danger" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+                    <div class="table-shell">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light"><tr><th>Tai khoan</th><th>Thong tin</th><th>Vai tro</th><th>Trang thai</th><th>Ngay tao</th></tr></thead>
+                            <tbody>
+                            <tr th:each="user : ${users}">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="img-frame img-frame--circle border border-2 border-light shadow-sm" style="width: 48px; height: 48px;">
+                                            <img th:src="${user.avatarUrl}" alt=""
+                                                 th:onerror="|this.onerror=null;this.src='@{/img/placeholder-user.svg}'|">
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold" th:text="${user.username}">username</div>
+                                            <div class="muted-label" th:text="${user.email}">email</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${user.fullName}">full name</div>
+                                    <div class="muted-label" th:text="${user.phone}">phone</div>
+                                </td>
+                                <td><span class="badge text-bg-dark" th:text="${user.role}">CUSTOMER</span></td>
+                                <td><span class="badge text-bg-light" th:text="${user.status}">ACTIVE</span></td>
+                                <td th:text="${user.createdAt != null ? #temporals.format(user.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">date</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

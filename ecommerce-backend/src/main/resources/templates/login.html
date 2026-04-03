@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title != null ? title + ' | E-Commerce' : 'Dang nhap | E-Commerce'}">Dang nhap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 2.5rem;
+        }
+        .auth-hero-line {
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--brand-sun), #154070);
+            margin-bottom: 1.5rem;
+        }
+        .demo-chip {
+            font-size: 0.8rem;
+            border-radius: 999px;
+            padding: 0.35rem 0.75rem;
+            border: 1px solid var(--brand-line);
+            background: var(--brand-soft);
+            color: var(--brand-ink);
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .demo-chip:hover {
+            border-color: var(--brand-sun);
+            background: #fff;
+        }
+    </style>
+</head>
+<body>
+<div class="auth-page">
+    <div class="glass-card auth-card">
+        <div class="auth-hero-line"></div>
+        <div class="text-center mb-4">
+            <h1 class="fw-bold mb-1" style="color: var(--brand-ink); font-size: 1.65rem;">E-Commerce</h1>
+            <p class="muted-label mb-0">Dang nhap bang <strong>ten dang nhap</strong> hoac <strong>email</strong> (dung bang <code class="small">users</code> trong MySQL).</p>
+        </div>
+
+        <div th:if="${loginError}" class="alert alert-danger border-0 rounded-3 small" role="alert">
+            Ten dang nhap / email hoac mat khau khong dung. Neu DB luu plain text, hay <strong>khoi dong lai server</strong> mot lan de tu dong ma hoa BCrypt, hoac cap nhat cot password bang hash BCrypt.
+        </div>
+
+        <form method="post" th:action="@{/login}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="login">Ten dang nhap hoac email</label>
+                <input class="form-control form-control-lg rounded-3" type="text" id="login" name="username"
+                       autocomplete="username"
+                       placeholder="Vi du: admin hoac admin@ecommerce.com"
+                       required autofocus>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold" for="password">Mat khau</label>
+                <input class="form-control form-control-lg rounded-3" type="password" id="password" name="password"
+                       autocomplete="current-password"
+                       placeholder="123456"
+                       required>
+            </div>
+
+            <div class="mb-4">
+                <span class="muted-label small d-block mb-2">Tai khoan thu (click de dien nhanh — khop DB MySQL thuong dung):</span>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" class="demo-chip demo-account" data-username="admin" data-password="123456">Admin</button>
+                    <button type="button" class="demo-chip demo-account" data-username="staff1" data-password="123456">Staff</button>
+                    <button type="button" class="demo-chip demo-account" data-username="customer1" data-password="123456">Khach 1</button>
+                    <button type="button" class="demo-chip demo-account" data-username="admin@ecommerce.com" data-password="123456">Email admin</button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-dark btn-lg w-100 rounded-pill fw-semibold py-3">
+                Dang nhap
+            </button>
+        </form>
+
+        <p class="text-center mt-4 mb-0 muted-label small">
+            Chua co tai khoan? <a th:href="@{/register}" class="fw-semibold" style="color: var(--brand-ink);">Dang ky</a>
+            &middot; <a th:href="@{/}" class="fw-semibold" style="color: var(--brand-ink);">Ve trang chu</a>
+        </p>
+    </div>
+</div>
+<script th:src="@{/js/login.js}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

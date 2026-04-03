@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside class="glass-card p-3 admin-sidebar" th:fragment="sidebar">
+    <div class="fw-bold fs-5 mb-3">Quan tri</div>
+    <a class="btn btn-outline-secondary btn-sm rounded-pill w-100 mb-3" th:href="@{/}">Ve cua hang</a>
+    <div class="list-group list-group-flush">
+        <a class="list-group-item list-group-item-action border-0 rounded-3 mb-2" th:href="@{/admin/dashboard}"><i class="fa-solid fa-chart-line me-2"></i> Dashboard</a>
+        <a class="list-group-item list-group-item-action border-0 rounded-3 mb-2" th:href="@{/admin/products}"><i class="fa-solid fa-box-open me-2"></i> San pham</a>
+        <a class="list-group-item list-group-item-action border-0 rounded-3 mb-2" th:href="@{/admin/orders}"><i class="fa-solid fa-file-invoice me-2"></i> Don hang</a>
+        <a class="list-group-item list-group-item-action border-0 rounded-3" th:href="@{/admin/users}"><i class="fa-solid fa-users me-2"></i> Nguoi dung</a>
+    </div>
+</aside>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: head(${title})}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="site-shell">
+    <div class="container-fluid px-4 px-lg-5">
+        <div class="row g-4">
+            <div class="col-lg-3">
+                <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+            </div>
+            <div class="col-lg-9">
+                <div class="glass-card p-4 p-lg-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                        <div>
+                            <div class="section-title mb-1">Bang dieu khien</div>
+                            <p class="muted-label mb-0">
+                                Xin chao <strong th:text="${adminName}">admin</strong>.
+                                Tong quan cua hang — du lieu lay tu co so du lieu.
+                            </p>
+                        </div>
+                        <a class="btn btn-outline-dark rounded-pill" th:href="@{/}">Ve cua hang</a>
+                    </div>
+
+                    <!-- Stat cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="glass-card p-4 h-100 border border-light">
+                                <div class="muted-label small">Tong san pham</div>
+                                <div class="display-6 fw-bold" th:text="${totalProducts}">0</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="glass-card p-4 h-100 border border-light">
+                                <div class="muted-label small">Tong don hang</div>
+                                <div class="display-6 fw-bold" th:text="${totalOrders}">0</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="glass-card p-4 h-100 border border-light">
+                                <div class="muted-label small">Tong nguoi dung</div>
+                                <div class="display-6 fw-bold" th:text="${totalUsers}">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4" th:if="${stats != null}">
+                        <div class="col-md-6">
+                            <div class="muted-label small">Don hom nay</div>
+                            <div class="fs-4 fw-semibold" th:text="${stats.todayOrders}">0</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="muted-label small">Doanh thu hom nay (VND)</div>
+                            <div class="fs-4 fw-semibold"
+                                 th:text="${stats.todayRevenue != null ? #numbers.formatDecimal(stats.todayRevenue, 0, 'COMMA', 0, 'POINT') : '0'}">0</div>
+                        </div>
+                    </div>
+
+                    <!-- ===== BIEU DO ===== -->
+                    <div class="section-title mb-3 mt-2">Bieu do thong ke</div>
+
+                    <!-- Row 1: Doanh thu 7 ngay + Don hang trang thai -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-7">
+                            <div class="glass-card p-3 border border-light h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="fw-semibold small">Doanh thu 7 ngay gan nhat</div>
+                                    <span class="muted-label" style="font-size:11px" id="revenue-range"></span>
+                                </div>
+                                <div style="position:relative;height:220px">
+                                    <canvas id="chartRevenue"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="glass-card p-3 border border-light h-100">
+                                <div class="fw-semibold small mb-2">Don hang theo trang thai</div>
+                                <div style="position:relative;height:220px">
+                                    <canvas id="chartOrderStatus"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Top san pham + Nguoi dung moi theo thang -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-7">
+                            <div class="glass-card p-3 border border-light h-100">
+                                <div class="fw-semibold small mb-2">Top 5 san pham ban chay (doanh thu)</div>
+                                <div style="position:relative;height:220px">
+                                    <canvas id="chartTopProducts"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="glass-card p-3 border border-light h-100">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="fw-semibold small">Khach hang moi theo thang</div>
+                                    <select class="form-select form-select-sm w-auto" id="yearSelect" onchange="loadMonthlyNewCustomers(this.value)">
+                                    </select>
+                                </div>
+                                <div style="position:relative;height:200px">
+                                    <canvas id="chartNewCustomers"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Don hang gan day -->
+                    <div class="section-title mb-3">Don hang gan day</div>
+                    <div class="table-shell">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Ma don</th>
+                                <th>Khach</th>
+                                <th>Tong tien</th>
+                                <th>Trang thai</th>
+                                <th>Thoi gian</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="o : ${recentOrders}">
+                                <td class="fw-semibold" th:text="${o.orderCode}">ORD</td>
+                                <td th:text="${o.username}">user</td>
+                                <td th:text="${#numbers.formatDecimal(o.finalPrice, 0, 'COMMA', 0, 'POINT')} + ' d'">0</td>
+                                <td><span class="badge text-bg-light" th:text="${o.orderStatus}">PENDING</span></td>
+                                <td class="muted-label small" th:text="${o.createdAt != null ? #temporals.format(o.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-dark rounded-pill" th:href="@{/admin/orders}">Don hang</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${recentOrders == null or recentOrders.isEmpty()}">
+                                <td colspan="6" class="text-center muted-label py-4">Chua co don hang.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+
+<script>
+    /* ===================================================
+       TIEN ICH
+    =================================================== */
+    function fmtShortDate(dateStr) {
+        var d = new Date(dateStr);
+        return (d.getDate()) + '/' + (d.getMonth() + 1);
+    }
+
+    function fmtMoney(val) {
+        return new Intl.NumberFormat('vi-VN', { notation: 'compact', maximumFractionDigits: 1 }).format(val || 0);
+    }
+
+    var chartRevenue, chartOrderStatus, chartTopProducts, chartNewCustomers;
+
+    /* ===================================================
+       1. DOANH THU 7 NGAY GAN NHAT
+    =================================================== */
+    function loadRevenueChart() {
+        var today = new Date();
+        var end = today.toISOString().split('T')[0];
+        var startD = new Date(today);
+        startD.setDate(startD.getDate() - 6);
+        var start = startD.toISOString().split('T')[0];
+
+        document.getElementById('revenue-range').textContent = fmtShortDate(start) + ' - ' + fmtShortDate(end);
+
+        fetch('/api/statistics/revenue?startDate=' + start + '&endDate=' + end)
+            .then(function(r) { return r.json(); })
+            .then(function(resp) {
+                var data = resp.data || [];
+
+                /* Tao map ngay -> revenue */
+                var map = {};
+                data.forEach(function(d) { map[d.statDate] = d.totalRevenue || 0; });
+
+                var labels = [], values = [];
+                for (var i = 6; i >= 0; i--) {
+                    var d = new Date(today);
+                    d.setDate(d.getDate() - i);
+                    var key = d.toISOString().split('T')[0];
+                    labels.push(fmtShortDate(key));
+                    values.push(map[key] || 0);
+                }
+
+                if (chartRevenue) chartRevenue.destroy();
+                chartRevenue = new Chart(document.getElementById('chartRevenue'), {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu (VND)',
+                            data: values,
+                            borderColor: '#0d6efd',
+                            backgroundColor: 'rgba(13,110,253,0.08)',
+                            borderWidth: 2,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#0d6efd',
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        return ' ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + ' VND';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(v) { return fmtMoney(v); },
+                                    font: { size: 11 }
+                                },
+                                grid: { color: 'rgba(0,0,0,0.05)' }
+                            },
+                            x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            })
+            .catch(function(e) { console.error('Revenue chart error', e); });
+    }
+
+    /* ===================================================
+       2. DON HANG THEO TRANG THAI
+    =================================================== */
+    function loadOrderStatusChart() {
+        fetch('/api/orders/all')
+            .then(function(r) { return r.json(); })
+            .then(function(resp) {
+                var orders = resp.data || [];
+                var counts = { PENDING: 0, CONFIRMED: 0, SHIPPING: 0, DELIVERED: 0, CANCELLED: 0 };
+                orders.forEach(function(o) {
+                    if (counts[o.orderStatus] !== undefined) counts[o.orderStatus]++;
+                });
+
+                var labels = ['Cho xac nhan', 'Da xac nhan', 'Dang giao', 'Da giao', 'Da huy'];
+                var values = [counts.PENDING, counts.CONFIRMED, counts.SHIPPING, counts.DELIVERED, counts.CANCELLED];
+                var colors = ['#ffc107','#0d6efd','#0dcaf0','#198754','#dc3545'];
+
+                if (chartOrderStatus) chartOrderStatus.destroy();
+                chartOrderStatus = new Chart(document.getElementById('chartOrderStatus'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: colors,
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { font: { size: 11 }, padding: 10, boxWidth: 12 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        var total = ctx.dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                                        var pct = total > 0 ? Math.round(ctx.raw / total * 100) : 0;
+                                        return ' ' + ctx.raw + ' don (' + pct + '%)';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(function(e) { console.error('Order status chart error', e); });
+    }
+
+    /* ===================================================
+       3. TOP 5 SAN PHAM BAN CHAY
+    =================================================== */
+    function loadTopProductsChart() {
+        fetch('/api/statistics/products/top-revenue?limit=5')
+            .then(function(r) { return r.json(); })
+            .then(function(resp) {
+                var data = resp.data || [];
+                var labels = data.map(function(p) {
+                    var name = p.productName || ('SP #' + p.productId);
+                    return name.length > 18 ? name.substring(0, 18) + '...' : name;
+                });
+                var values = data.map(function(p) { return p.totalRevenue || 0; });
+
+                if (chartTopProducts) chartTopProducts.destroy();
+                chartTopProducts = new Chart(document.getElementById('chartTopProducts'), {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Doanh thu',
+                            data: values,
+                            backgroundColor: [
+                                'rgba(13,110,253,0.75)',
+                                'rgba(25,135,84,0.75)',
+                                'rgba(255,193,7,0.75)',
+                                'rgba(13,202,240,0.75)',
+                                'rgba(220,53,69,0.75)'
+                            ],
+                            borderRadius: 6,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        return ' ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + ' VND';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(v) { return fmtMoney(v); },
+                                    font: { size: 11 }
+                                },
+                                grid: { color: 'rgba(0,0,0,0.05)' }
+                            },
+                            y: { ticks: { font: { size: 11 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            })
+            .catch(function(e) { console.error('Top products chart error', e); });
+    }
+
+    /* ===================================================
+       4. NGUOI DUNG MOI THEO THANG (dung newCustomers tu daily_statistics)
+    =================================================== */
+    function loadMonthlyNewCustomers(year) {
+        var promises = [];
+        for (var m = 1; m <= 12; m++) {
+            promises.push(
+                fetch('/api/statistics/monthly?month=' + m + '&year=' + year)
+                    .then(function(r) { return r.json(); })
+            );
+        }
+
+        Promise.all(promises).then(function(results) {
+            var labels = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+            var values = results.map(function(resp) {
+                var daily = (resp.data && resp.data.dailyData) ? resp.data.dailyData : [];
+                return daily.reduce(function(sum, d) { return sum + (d.newCustomers || 0); }, 0);
+            });
+
+            if (chartNewCustomers) chartNewCustomers.destroy();
+            chartNewCustomers = new Chart(document.getElementById('chartNewCustomers'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Khach moi',
+                        data: values,
+                        backgroundColor: 'rgba(25,135,84,0.7)',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) { return ' ' + ctx.raw + ' khach'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0, font: { size: 11 } },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: { ticks: { font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+        }).catch(function(e) { console.error('New customers chart error', e); });
+    }
+
+    /* ===================================================
+       INIT
+    =================================================== */
+    document.addEventListener('DOMContentLoaded', function() {
+        /* Populate year select: nam hien tai va 2 nam truoc */
+        var currentYear = new Date().getFullYear();
+        var yearSelect = document.getElementById('yearSelect');
+        for (var y = currentYear; y >= currentYear - 2; y--) {
+            var opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = y;
+            yearSelect.appendChild(opt);
+        }
+
+        loadRevenueChart();
+        loadOrderStatusChart();
+        loadTopProductsChart();
+        loadMonthlyNewCustomers(currentYear);
+    });
+</script>
+</body>
+</html>

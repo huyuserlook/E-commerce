@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: head(${title})}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main class="site-shell">
+    <div class="container-fluid px-4 px-lg-5">
+        <div class="row g-4">
+            <div class="col-lg-3"><div th:replace="~{fragments/sidebar :: sidebar}"></div></div>
+            <div class="col-lg-9">
+                <div class="glass-card p-4 p-lg-5">
+                    <div class="section-title" th:text="${product.id == null ? 'Them san pham moi' : 'Cap nhat san pham'}">Them san pham</div>
+                    <form class="row g-3" method="post" enctype="multipart/form-data" th:action="@{/admin/products/save}">
+                        <input type="hidden" name="id" th:value="${product.id}">
+                        <div class="col-md-6"><label class="form-label">Ten san pham</label><input class="form-control form-control-lg rounded-pill" type="text" name="name" th:value="${product.name}" required></div>
+                        <div class="col-md-6"><label class="form-label">Danh muc</label><select class="form-select form-select-lg rounded-pill" name="categoryId" required><option th:each="category : ${categories}" th:value="${category.id}" th:text="${category.name}" th:selected="${product.categoryId != null and product.categoryId == category.id}"></option></select></div>
+                        <div class="col-md-6"><label class="form-label">Gia</label><input class="form-control form-control-lg rounded-pill" type="number" min="0" name="price" th:value="${product.price}" required></div>
+                        <div class="col-md-6"><label class="form-label">So luong ton</label><input class="form-control form-control-lg rounded-pill" type="number" min="0" name="quantityInStock" th:value="${product.quantityInStock}" required></div>
+                        <div class="col-12"><label class="form-label">Mo ta</label><textarea class="form-control rounded-4" rows="5" name="description" th:text="${product.description}"></textarea></div>
+                        <div class="col-12">
+                            <label class="form-label">Upload hinh anh moi</label>
+                            <input class="form-control form-control-lg rounded-pill" type="file" name="imageFile" accept="image/*">
+                            <div class="mt-3">
+                                <div class="muted-label small mb-1">Anh hien thi (neu chua co anh trong DB se dung hinh mac dinh)</div>
+                                <div class="img-frame img-frame--lg img-frame--rounded border border-light shadow-sm img-frame--preview">
+                                    <img th:src="${product.imageUrl != null and !#strings.isEmpty(product.imageUrl)} ? ${product.imageUrl} : @{/img/placeholder-product.svg}"
+                                         alt="Anh san pham">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 d-flex gap-3"><button class="btn btn-brand btn-lg rounded-pill px-4" type="submit">Luu san pham</button><a class="btn btn-outline-dark btn-lg rounded-pill px-4" th:href="@{/admin/products}">Quay lai</a></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
